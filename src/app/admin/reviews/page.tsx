@@ -6,7 +6,7 @@ export default async function ReviewsAdmin() {
   const reviews = await prisma.review.findMany();
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-rise">
       <h2 className="text-2xl font-bold font-display mb-8">إدارة التقييمات</h2>
 
       <AddReviewForm />

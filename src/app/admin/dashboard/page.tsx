@@ -7,7 +7,7 @@ export default async function Dashboard() {
   const reviewCount = await prisma.review.count();
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-rise">
       <h2 className="text-2xl font-bold font-display mb-8">نظرة عامة على البيانات</h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">

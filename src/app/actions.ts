@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { normalizePhone } from "@/lib/phone";
 
 async function checkAuth() {
   const session = await getServerSession(authOptions);
@@ -77,11 +78,216 @@ export async function deletePlayer(id: string) {
 }
 
 // Branches
-export async function updateBranch(id: string, data: { name: string, landmark: string, phone: string, whatsapp: string, rating: string }) {
+export type BranchInput = {
+  name: string;
+  slug: string;
+  landmark: string;
+  phone: string;
+  whatsapp?: string;
+  waMessage?: string;
+  mapsUrl?: string;
+  lat?: number;
+  lng?: number;
+  rating?: string;
+  ratingCount?: string;
+  copyPackagesFromBranchId?: string;
+};
+
+export async function createBranch(data: BranchInput) {
   await checkAuth();
-  await prisma.branch.update({ where: { id }, data });
+
+  const slug = data.slug.trim().toLowerCase();
+  if (!/^[a-z0-9-]+$/.test(slug)) {
+    throw new Error("الرابط المختصر يجب أن يكون بحروف إنجليزية صغيرة وأرقام وشرطات فقط.");
+  }
+
+  const existing = await prisma.branch.findUnique({ where: { slug } });
+  if (existing) {
+    throw new Error("يوجد فرع بنفس الرابط المختصر.");
+  }
+
+  const phone = normalizePhone(data.phone);
+  const whatsapp = (data.whatsapp || "").trim() || phone.whatsapp;
+
+  const branch = await prisma.branch.create({
+    data: {
+      slug,
+      name: data.name.trim(),
+      landmark: (data.landmark || "").trim(),
+      phone: phone.phone,
+      phoneIntl: phone.phoneIntl,
+      whatsapp,
+      waMessage: (data.waMessage || "").trim() || `السلام عليكم، أرغب بالاستفسار عن التسجيل في ${data.name.trim()}`,
+      mapsUrl: (data.mapsUrl || "").trim(),
+      lat: Number.isFinite(data.lat) ? Number(data.lat) : 0,
+      lng: Number.isFinite(data.lng) ? Number(data.lng) : 0,
+      rating: (data.rating || "").trim(),
+      ratingCount: (data.ratingCount || "").trim(),
+    },
+  });
+
+  if (data.copyPackagesFromBranchId) {
+    const source = await prisma.package.findMany({
+      where: { branchId: data.copyPackagesFromBranchId },
+      orderBy: { createdAt: "asc" },
+    });
+
+    if (source.length > 0) {
+      await prisma.package.createMany({
+        data: source.map((p) => ({
+          name: p.name,
+          price: p.price,
+          unit: p.unit,
+          sessions: p.sessions,
+          note: p.note,
+          featured: p.featured,
+          branchId: branch.id,
+        })),
+      });
+    }
+  }
+
   revalidatePath("/");
   revalidatePath(`/branch/[slug]`, "page");
+  revalidatePath(`/admin/branches`, "page");
+  revalidatePath(`/admin/packages`, "page");
+}
+
+export async function updateBranch(
+  id: string,
+  data: {
+    name: string;
+    slug: string;
+    landmark: string;
+    phone: string;
+    whatsapp: string;
+    waMessage: string;
+    mapsUrl: string;
+    lat: number;
+    lng: number;
+    rating: string;
+    ratingCount: string;
+  },
+) {
+  await checkAuth();
+
+  const slug = data.slug.trim().toLowerCase();
+  if (!/^[a-z0-9-]+$/.test(slug)) {
+    throw new Error("الرابط المختصر يجب أن يكون بحروف إنجليزية صغيرة وأرقام وشرطات فقط.");
+  }
+
+  const clash = await prisma.branch.findFirst({ where: { slug, NOT: { id } } });
+  if (clash) {
+    throw new Error("يوجد فرع آخر بنفس الرابط المختصر.");
+  }
+
+  const phone = normalizePhone(data.phone);
+  const whatsapp = (data.whatsapp || "").trim() || phone.whatsapp;
+
+  await prisma.branch.update({
+    where: { id },
+    data: {
+      name: data.name.trim(),
+      slug,
+      landmark: data.landmark.trim(),
+      phone: phone.phone,
+      phoneIntl: phone.phoneIntl,
+      whatsapp,
+      waMessage: data.waMessage.trim(),
+      mapsUrl: data.mapsUrl.trim(),
+      lat: Number.isFinite(data.lat) ? Number(data.lat) : 0,
+      lng: Number.isFinite(data.lng) ? Number(data.lng) : 0,
+      rating: data.rating.trim(),
+      ratingCount: data.ratingCount.trim(),
+    },
+  });
+
+  revalidatePath("/");
+  revalidatePath(`/branch/[slug]`, "page");
+  revalidatePath(`/admin/branches`, "page");
+  revalidatePath(`/admin/packages`, "page");
+}
+
+export async function copyPackagesToBranch(sourceBranchId: string, targetBranchId: string) {
+  await checkAuth();
+
+  if (sourceBranchId === targetBranchId) {
+    throw new Error("لا يمكن نسخ الباقات إلى نفس الفرع.");
+  }
+
+  const source = await prisma.package.findMany({
+    where: { branchId: sourceBranchId },
+    orderBy: { createdAt: "asc" },
+  });
+
+  await prisma.package.deleteMany({ where: { branchId: targetBranchId } });
+
+  if (source.length > 0) {
+    await prisma.package.createMany({
+      data: source.map((p) => ({
+        name: p.name,
+        price: p.price,
+        unit: p.unit,
+        sessions: p.sessions,
+        note: p.note,
+        featured: p.featured,
+        branchId: targetBranchId,
+      })),
+    });
+  }
+
+  revalidatePath("/");
+  revalidatePath(`/branch/[slug]`, "page");
+  revalidatePath(`/admin/packages`, "page");
+}
+
+// Branch content (per-branch ages, schedule, activities, ...)
+export async function createBranchContent(data: { branchId: string; key: string; title: string; icon: string; items: string }) {
+  await checkAuth();
+
+  const key = data.key.trim();
+  const existing = await prisma.branchContent.findUnique({ where: { branchId_key: { branchId: data.branchId, key } } });
+
+  if (existing) {
+    await prisma.branchContent.update({
+      where: { id: existing.id },
+      data: { title: data.title.trim(), icon: data.icon, items: data.items },
+    });
+  } else {
+    await prisma.branchContent.create({
+      data: {
+        branchId: data.branchId,
+        key,
+        title: data.title.trim(),
+        icon: data.icon,
+        items: data.items,
+      },
+    });
+  }
+
+  revalidatePath(`/branch/[slug]`, "page");
+  revalidatePath(`/admin/branches`, "page");
+}
+
+export async function updateBranchContent(id: string, data: { title: string; icon: string; items: string }) {
+  await checkAuth();
+
+  await prisma.branchContent.update({
+    where: { id },
+    data: { title: data.title.trim(), icon: data.icon, items: data.items },
+  });
+
+  revalidatePath(`/branch/[slug]`, "page");
+  revalidatePath(`/admin/branches`, "page");
+}
+
+export async function deleteBranchContent(id: string) {
+  await checkAuth();
+
+  await prisma.branchContent.delete({ where: { id } });
+
+  revalidatePath(`/branch/[slug]`, "page");
+  revalidatePath(`/admin/branches`, "page");
 }
 
 // Hero

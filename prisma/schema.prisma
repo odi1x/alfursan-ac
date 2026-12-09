@@ -27,8 +27,8 @@ model Hero {
 }
 
 model Branch {
-  id          String    @id @default(uuid())
-  slug        String    @unique // nuzhah, buhayrat
+  id          String          @id @default(uuid())
+  slug        String          @unique // nuzhah, buhayrat, alfalah
   name        String
   landmark    String
   phone       String
@@ -41,8 +41,25 @@ model Branch {
   rating      String
   ratingCount String
   packages    Package[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  contents    BranchContent[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model BranchContent {
+  id        String   @id @default(uuid())
+  key       String // ages, times, days, coaches, activities, custom
+  title     String
+  icon      String   @default("sparkles")
+  items     String // one bullet per line
+  order     Int      @default(0)
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([branchId, key])
+  @@index([branchId])
 }
 
 model Package {

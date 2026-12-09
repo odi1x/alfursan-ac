@@ -5,10 +5,23 @@ import prisma from "@/lib/prisma";
 
 import { Viewport } from "next";
 
-export const metadata: Metadata = {
-  title: "أكاديمية همة الفرسان الرياضية | بالهمة تتحقق الأحلام",
-  description: "أكاديمية همة الفرسان لكرة القدم في مكة المكرمة — تدريب الفئات السنية من 6 إلى 18 سنة في فرعي النزهة والبحيرات. 20 لاعباً انتقلوا للأندية. تواصل معنا الآن.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let branchNames: string[] = [];
+
+  try {
+    const branches = await prisma.branch.findMany({ select: { name: true }, orderBy: { createdAt: "asc" } });
+    branchNames = branches.map((b) => b.name);
+  } catch {
+    branchNames = [];
+  }
+
+  const branchList = branchNames.length > 0 ? branchNames.join("، ") : "مكة المكرمة";
+
+  return {
+    title: "أكاديمية همة الفرسان الرياضية | بالهمة تتحقق الأحلام",
+    description: `أكاديمية همة الفرسان لكرة القدم في مكة المكرمة — تدريب الفئات السنية من 6 إلى 18 سنة في ${branchList}. تواصل معنا الآن.`,
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0B0B0D",
@@ -31,7 +44,7 @@ export default async function RootLayout({
   });
 
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
       <head>
         <link rel="icon" type="image/png" href="/assets/favicon.png" />
         <link rel="preload" href="/assets/fonts/Changa.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

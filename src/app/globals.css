@@ -7,6 +7,7 @@
   --color-academy-red: #E20713;
   --color-academy-red-deep: #A50A12;
   --color-academy-green: #1F9D55;
+  --color-academy-gold: #FFD666;
   --color-wahda-red: #C2242B;
   --color-ink: #FFFFFF;
   --color-muted: #A8ABB4;
@@ -48,15 +49,41 @@
     font-family: var(--font-body);
     background-color: var(--color-bg);
     color: var(--color-ink);
+    caret-color: var(--color-academy-red);
+    -webkit-font-smoothing: antialiased;
   }
 
   html {
     scroll-behavior: smooth;
   }
 
+  ::selection {
+    background-color: var(--color-academy-red);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-academy-red);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+
+    .animate-infinite-scroll,
+    .animate-rise,
+    .animate-nudge {
+      animation: none !important;
     }
   }
 }
@@ -69,11 +96,26 @@
   .animate-infinite-scroll:active {
     animation-play-state: paused;
   }
+
+  .animate-rise {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @keyframes infinite-scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(50%); }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @layer utilities {

@@ -7,7 +7,7 @@ export default async function CoachesAdmin() {
   const coaches = await prisma.coach.findMany();
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-rise">
       <h2 className="text-2xl font-bold font-display mb-8">إدارة المدربين</h2>
 
       <AddCoachForm />

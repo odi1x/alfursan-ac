@@ -26,7 +26,7 @@ async function main() {
   });
 
   // 2. Branches & Packages
-  const nuzhah = await prisma.branch.create({
+  await prisma.branch.create({
     data: {
       slug: 'nuzhah',
       name: 'فرع النزهة',
@@ -49,7 +49,7 @@ async function main() {
     },
   });
 
-  const buhayrat = await prisma.branch.create({
+  await prisma.branch.create({
     data: {
       slug: 'buhayrat',
       name: 'فرع البحيرات',
@@ -69,6 +69,39 @@ async function main() {
           { name: 'باقة 3 أشهر', price: 550, unit: 'ريال / 3 أشهر', sessions: '36 حصة تدريبية', note: 'وفّر أكثر مع الاشتراك الفصلي', featured: true },
         ],
       },
+    },
+  });
+
+  const alfalah = await prisma.branch.create({
+    data: {
+      slug: 'alfalah',
+      name: 'أكاديمية همة الفرسان - الفلاح',
+      landmark: 'مجمع مدارس الفلاح الأهلية — الضيافة، مكة المكرمة 24221',
+      phone: '0566840860',
+      phoneIntl: '+966566840860',
+      whatsapp: '966566840860',
+      waMessage: 'السلام عليكم، أرغب بالاستفسار عن التسجيل في فرع الفلاح',
+      mapsUrl: 'https://maps.app.goo.gl/1MpwXvazGJxhJBCT8',
+      lat: 21.4342146,
+      lng: 39.8047961,
+      rating: '5.0',
+      ratingCount: '1+',
+      packages: {
+        create: [
+          { name: 'الباقة الشهرية', price: 250, unit: 'ريال / شهر', sessions: '12 حصة تدريبية', note: '3 أيام في الأسبوع' },
+          { name: 'باقة 3 أشهر', price: 650, unit: 'ريال / 3 أشهر', sessions: '36 حصة تدريبية', note: 'وفّر أكثر مع الاشتراك الفصلي', featured: true },
+        ],
+      },
+    },
+  });
+
+  await prisma.branchContent.create({
+    data: {
+      branchId: alfalah.id,
+      key: 'activities',
+      title: 'الأنشطة والخطط',
+      icon: 'sparkles',
+      items: 'برامج متخصصة في اكتساب المهارات الأساسية\nمباريات ودوريات داخلية بين الفئات',
     },
   });
 

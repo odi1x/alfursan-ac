@@ -2,6 +2,7 @@ import { getClubColorClass } from "@/lib/clubColors";
 import prisma from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowIcon, StarIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,8 @@ export default async function Home() {
   const stats = await prisma.stat.findMany();
   const players = await prisma.player.findMany();
   const branches = await prisma.branch.findMany({
-    include: { packages: true },
+    include: { packages: { orderBy: { createdAt: "asc" } } },
+    orderBy: { createdAt: "asc" },
   });
   const reviews = await prisma.review.findMany();
 
@@ -22,6 +24,9 @@ export default async function Home() {
     orderBy: { date: 'desc' },
     take: 3
   });
+
+  const totalReviews = branches.reduce((sum, b) => sum + (parseInt((b.ratingCount || "").replace(/\D/g, ""), 10) || 0), 0);
+  const branchCount = branches.length;
 
   return (
     <>
@@ -68,7 +73,7 @@ export default async function Home() {
             <div key={i}>
               <div className="font-display font-[800] text-[1.6rem] text-academy-red mb-[2px] tracking-tight flex items-center justify-center gap-[4px]">
                 {s.value}
-                {s.star ? <span className="text-[#FFD666] text-[1rem]">⭐</span> : ""}
+                {s.star ? <StarIcon className="w-[1rem] h-[1rem] text-academy-gold" /> : ""}
               </div>
               <div className="text-muted text-[.74rem] font-medium leading-[1.3] max-w-[120px] mx-auto">
                 {s.label}
@@ -112,21 +117,40 @@ export default async function Home() {
       {/* ======================= الفروع ======================= */}
       <section id="branches" className="bg-surface pt-[36px] sm:pt-[54px] pb-[40px] sm:pb-[60px]" aria-labelledby="branches-title">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <span className="block font-semibold text-academy-red text-[.88rem] mb-[6px]">فرعان في مكة المكرمة</span>
+          <span className="block font-semibold text-academy-red text-[.88rem] mb-[6px]">{branchCount} فروع في مكة المكرمة</span>
           <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px]" id="branches-title">اختر الفرع الأقرب لك</h2>
           <p className="text-muted text-[.98rem] leading-[1.6] max-w-[600px]">كل التفاصيل داخل صفحة الفرع: الأسعار، المواعيد، الموقع على الخريطة — ثم تواصل بضغطة واحدة.</p>
 
           <div className="grid gap-[12px] sm:gap-[16px] mt-[16px] sm:mt-[26px] sm:grid-cols-2" id="branch-grid">
-            {branches.map((b) => (
-              <Link key={b.id} className="relative block bg-surface-2 border border-line rounded-[16px] py-[16px] px-[16px] sm:py-[24px] sm:px-[22px] overflow-hidden transition-colors duration-200 active:border-academy-red before:content-[''] before:absolute before:inset-y-0 before:start-0 before:w-[6px] before:bg-gradient-to-b before:from-academy-red before:to-academy-red-deep" href={`/branch/${b.slug}`}>
-                <div className="font-display font-bold text-[1.2rem] sm:text-[1.35rem]">{b.name}</div>
-                <div className="hidden sm:block text-muted text-[.88rem] mt-[2px]">{b.landmark}</div>
-                <div className="inline-flex items-center gap-[6px] mt-[6px] sm:mt-[12px] text-[.78rem] sm:text-[.82rem] text-[#FFD666] font-semibold">
-                  ⭐ {b.rating} <span className="text-muted font-normal">({b.ratingCount} تقييم على Google)</span>
-                </div>
-                <span className="flex items-center gap-[8px] mt-[10px] sm:mt-[16px] font-display font-semibold text-academy-red text-[.9rem] sm:text-[.98rem] after:content-['⟵']">الأسعار والمواعيد والموقع</span>
-              </Link>
-            ))}
+            {branches.map((b) => {
+              const startingPrice = b.packages.length > 0 ? Math.min(...b.packages.map((p) => p.price)) : null;
+
+              return (
+                <Link
+                  key={b.id}
+                  className="relative block bg-surface-2 border border-line rounded-[16px] py-[16px] px-[16px] sm:py-[24px] sm:px-[22px] overflow-hidden transition-colors duration-200 hover:border-[rgba(226,7,19,0.55)] active:border-academy-red before:content-[''] before:absolute before:inset-y-0 before:start-0 before:w-[6px] before:bg-gradient-to-b before:from-academy-red before:to-academy-red-deep"
+                  href={`/branch/${b.slug}`}
+                >
+                  <div className="font-display font-bold text-[1.2rem] sm:text-[1.35rem]">{b.name}</div>
+                  {b.landmark && (
+                    <div className="text-muted text-[.85rem] sm:text-[.88rem] mt-[4px] leading-[1.5] line-clamp-2">{b.landmark}</div>
+                  )}
+                  {b.rating && (
+                    <div className="inline-flex items-center gap-[6px] mt-[8px] sm:mt-[12px] text-[.78rem] sm:text-[.82rem] text-academy-gold font-semibold">
+                      <StarIcon className="w-[14px] h-[14px]" />
+                      {b.rating}
+                      {b.ratingCount && <span className="text-muted font-normal">({b.ratingCount} تقييم على Google)</span>}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-[10px] mt-[12px] sm:mt-[18px]">
+                    <span className="font-display font-semibold text-academy-red text-[.9rem] sm:text-[.98rem]">
+                      {startingPrice !== null ? `تبدأ من ${startingPrice} ريال` : "الأسعار والمواعيد والموقع"}
+                    </span>
+                    <ArrowIcon className="w-[18px] h-[18px] shrink-0 text-academy-red rotate-180" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -136,10 +160,18 @@ export default async function Home() {
         <div className="w-[min(100%,1060px)] mx-auto px-[20px] flex flex-col gap-[4px]">
           <span className="block font-semibold text-academy-red text-[.88rem]">آراء أولياء الأمور</span>
           <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2]" id="reviews-title">ماذا قالوا عنا؟</h2>
-          <div className="inline-flex items-center gap-[10px] mt-[14px] bg-surface border border-line rounded-[12px] px-[16px] py-[10px] w-fit">
-            <b className="font-display text-[1.3rem] text-[#FFD666]">4.8 ★</b>
-            <span className="text-muted text-[.8rem]">من +165 تقييم حقيقي<br/>على Google Maps</span>
-          </div>
+          {totalReviews > 0 && (
+            <div className="inline-flex items-center gap-[10px] mt-[14px] bg-surface border border-line rounded-[12px] px-[16px] py-[10px] w-fit">
+              <b className="font-display text-[1.3rem] text-academy-gold flex items-center gap-[5px]">
+                4.8 <StarIcon className="w-[1.05rem] h-[1.05rem]" />
+              </b>
+              <span className="text-muted text-[.8rem]">
+                من +{totalReviews} تقييم حقيقي
+                <br />
+                على Google Maps
+              </span>
+            </div>
+          )}
         </div>
         <div className="flex gap-[12px] sm:gap-[14px] overflow-x-auto px-[20px] pt-[16px] sm:pt-[24px] pb-[10px] snap-x snap-mandatory scrollbar-none">
           {reviews.map((r) => (
@@ -165,7 +197,7 @@ export default async function Home() {
       <footer className="border-t border-line pt-[24px] sm:pt-[36px] pb-[80px] sm:pb-[100px] text-center">
         <Image className="w-[74px] mx-auto mb-[12px] opacity-95" src="/assets/logo.png" alt="" width={74} height={118} />
         <div className="font-display font-semibold text-[1rem]">أكاديمية همة الفرسان الرياضية</div>
-        <div className="text-muted text-[.78rem] mt-[4px]">مكة المكرمة — فرع النزهة، فرع البحيرات</div>
+        <div className="text-muted text-[.78rem] mt-[4px]">مكة المكرمة — {branches.map((b) => b.name).join("، ")}</div>
       </footer>
     </>
   );

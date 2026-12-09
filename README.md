@@ -6,19 +6,33 @@ First, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Local database (SQLite)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The production schema is PostgreSQL (`prisma/schema.prisma`). For local development there is a
+SQLite mirror (`prisma/schema.local.prisma`) and a matching seed file:
+
+```bash
+npm run db:local:reset   # push schema to prisma/local.db, regenerate client, reseed
+npm run dev:local        # regenerate the SQLite client, then start the dev server
+```
+
+`prisma/local.db` is gitignored. The generated Prisma client points at whichever schema was
+generated last, so use `npm run dev:local` (or `npm run db:local:push`) after a `npm run build`,
+which regenerates the client from the production PostgreSQL schema.
+
+### Branches
+
+Branches are database rows, not hardcoded pages. Each branch has its own packages, its own
+contact details, and optional per-branch content sections (ages, training times, days, coaches,
+activities). Manage them under **الإدارة → الفروع**, where you can also copy a branch's packages
+onto another branch as a starting point.
+
+Content added per branch is stored in the `BranchContent` table. Production uses PostgreSQL, so
+run `npx prisma db push` against the production database after deploying the schema change.
 
 ## Learn More
 

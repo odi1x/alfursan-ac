@@ -5,10 +5,13 @@ import PackageCard from "./PackageCard";
 export const dynamic = "force-dynamic";
 
 export default async function PackagesAdmin() {
-  const branches = await prisma.branch.findMany({ include: { packages: true } });
+  const branches = await prisma.branch.findMany({
+    include: { packages: { orderBy: { createdAt: "asc" } } },
+    orderBy: { createdAt: "asc" },
+  });
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-rise">
       <h2 className="text-2xl font-bold font-display mb-8">إدارة الباقات</h2>
 
       <AddPackageForm branches={branches} />
