@@ -21,12 +21,18 @@ export default function AddCoachForm() {
       <h3 className="font-bold font-display text-lg">إضافة مدرب جديد</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input name="name" placeholder="اسم المدرب" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red" />
-        <input name="bio" placeholder="نبذة (مثال: معتمد بخبرة 6 سنوات)" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red" />
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">اسم المدرب</span>
+          <input name="name" placeholder="مثال: محمد العتيبي" required className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70" />
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">نبذة</span>
+          <input name="bio" placeholder="مثال: معتمد بخبرة 6 سنوات" required className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70" />
+        </label>
       </div>
 
       <div className="mt-2">
-        <label className="block text-sm mb-2 text-muted">صورة المدرب</label>
+        <span className="block text-sm mb-2 text-muted">صورة المدرب</span>
         <ImageKitUploader
           folder="/coaches"
           onUploadSuccess={(url) => setImageUrl(url)}

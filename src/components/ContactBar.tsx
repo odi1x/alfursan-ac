@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { PhoneIcon, WhatsAppIcon } from "./icons";
+import { useEffect, useRef, useState } from "react";
+import { ArrowIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 import { formatPhoneDisplay } from "@/lib/phone";
 
 type Branch = {
@@ -16,6 +16,7 @@ type Branch = {
 export default function ContactBar({ branches, currentBranchId }: { branches: Branch[]; currentBranchId?: string }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetChannel, setSheetChannel] = useState<"call" | "whatsapp">("call");
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   const waLink = (b: Branch) => `https://wa.me/${b.whatsapp}?text=${encodeURIComponent(b.waMessage)}`;
   const telLink = (b: Branch) => `tel:${b.phoneIntl}`;
@@ -30,17 +31,44 @@ export default function ContactBar({ branches, currentBranchId }: { branches: Br
   useEffect(() => {
     if (!sheetOpen) return;
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeSheet();
+      if (e.key === "Escape") {
+        closeSheet();
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const focusables = sheetRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+      if (!focusables || focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
 
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    const focusTimer = window.setTimeout(() => {
+      sheetRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
+    }, 50);
+
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
     };
   }, [sheetOpen]);
 
@@ -57,7 +85,7 @@ export default function ContactBar({ branches, currentBranchId }: { branches: Br
                 target="_blank"
                 rel="noopener"
                 aria-label={`تواصل عبر واتساب — ${currentBranch.name}`}
-                className="flex items-center justify-center gap-[9px] font-display font-semibold text-[1rem] rounded-[13px] px-[10px] py-[14px] min-h-[54px] text-white transition-transform duration-150 active:scale-[.97] bg-[#1FA855] shadow-[0_8px_24px_rgba(31,168,85,.3)]"
+                className="flex items-center justify-center gap-[9px] font-display font-semibold text-[1rem] rounded-[13px] px-[10px] py-[14px] min-h-[54px] text-white transition-transform duration-150 active:scale-[.97] bg-whatsapp shadow-[0_8px_24px_rgba(15,122,58,.35)]"
               >
                 <WhatsAppIcon className="w-[21px] h-[21px] shrink-0" />
                 <span>واتساب</span>
@@ -76,7 +104,7 @@ export default function ContactBar({ branches, currentBranchId }: { branches: Br
               <button
                 onClick={() => openSheet("whatsapp")}
                 aria-label="تواصل عبر واتساب — اختر الفرع"
-                className="flex items-center justify-center gap-[9px] font-display font-semibold text-[1rem] rounded-[13px] px-[10px] py-[14px] min-h-[54px] text-white transition-transform duration-150 active:scale-[.97] bg-[#1FA855] shadow-[0_8px_24px_rgba(31,168,85,.3)]"
+                className="flex items-center justify-center gap-[9px] font-display font-semibold text-[1rem] rounded-[13px] px-[10px] py-[14px] min-h-[54px] text-white transition-transform duration-150 active:scale-[.97] bg-whatsapp shadow-[0_8px_24px_rgba(15,122,58,.35)]"
               >
                 <WhatsAppIcon className="w-[21px] h-[21px] shrink-0" />
                 <span>واتساب</span>
@@ -103,12 +131,15 @@ export default function ContactBar({ branches, currentBranchId }: { branches: Br
 
       {/* Bottom Sheet */}
       <div
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label="اختر الفرع للتواصل"
+        aria-hidden={!sheetOpen}
+        inert={!sheetOpen}
         className={`fixed bottom-0 inset-x-0 z-[71] bg-surface-2 rounded-t-[22px] border border-line border-b-0 px-[20px] pb-[calc(26px+env(safe-area-inset-bottom))] pt-[22px] transition-transform duration-[250ms] ${sheetOpen ? "translate-y-0" : "translate-y-full"}`}
       >
-        <h3 className="font-display font-[700] text-[1.15rem] text-center mb-[16px]">اختر الفرع للتواصل</h3>
+        <h2 className="font-display font-[700] text-[1.15rem] text-center mb-[16px]">اختر الفرع للتواصل</h2>
         <div className="flex flex-col gap-[10px]">
           {branches.map((b) => (
             <a
@@ -121,13 +152,11 @@ export default function ContactBar({ branches, currentBranchId }: { branches: Br
             >
               <span>
                 {b.name}
-                <small className="block font-body font-normal text-muted text-[.76rem]" dir="ltr">
+                <small className="block font-body font-normal text-muted text-[.76rem] tabular-nums" dir="ltr">
                   {formatPhoneDisplay(b.phone)}
                 </small>
               </span>
-              <span className="shrink-0 text-academy-red" aria-hidden="true">
-                ←
-              </span>
+              <ArrowIcon className="w-[18px] h-[18px] shrink-0 text-academy-red-light rotate-180" />
             </a>
           ))}
         </div>

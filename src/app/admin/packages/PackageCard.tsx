@@ -14,7 +14,9 @@ export default function PackageCard({ p }: { p: { id: string, name: string, pric
       {!isEditing ? (
         <>
           <div className="font-bold font-display mb-1 pr-12">{p.name}</div>
-          <div className="text-xl font-bold font-display text-academy-red">{p.price} {p.unit}</div>
+          <div className="text-xl font-bold font-display text-academy-red-light tabular-nums">
+            {p.price} {p.unit}
+          </div>
           <div className="text-sm mt-1">{p.sessions}</div>
           {p.note && <div className="text-xs text-muted mt-1">{p.note}</div>}
 
@@ -23,7 +25,7 @@ export default function PackageCard({ p }: { p: { id: string, name: string, pric
             <form action={async () => {
               await deletePackage(p.id);
             }}>
-              <button className="text-red-500 text-sm hover:underline">حذف</button>
+              <button className="text-danger text-sm hover:underline">حذف</button>
             </form>
           </div>
         </>

@@ -4,6 +4,9 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const inputClass =
+  "w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl focus:border-academy-red focus:ring-1 focus:ring-academy-red text-white transition-colors";
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +22,7 @@ export default function Login() {
     });
 
     if (res?.error) {
-      setError("Invalid credentials");
+      setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
     } else {
       router.push("/admin/dashboard");
       router.refresh();
@@ -27,36 +30,48 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0B0B0D] p-4" dir="rtl">
-      <div className="max-w-md w-full bg-[#16161A] rounded-2xl shadow-xl p-8 border border-white/5">
-        <h2 className="text-3xl font-bold text-center text-white mb-8 font-['Changa']">لوحة التحكم</h2>
-        {error && <div className="bg-red-500/10 text-red-500 p-3 rounded-xl mb-6 text-center text-sm">{error}</div>}
+    <div className="min-h-screen flex items-center justify-center bg-bg p-4" dir="rtl">
+      <div className="max-w-md w-full bg-surface-2 rounded-2xl shadow-xl p-8 border border-line">
+        <h1 className="text-3xl font-bold text-center text-white mb-8 font-display">لوحة التحكم</h1>
+        {error && (
+          <div role="alert" className="bg-[rgba(226,7,19,.12)] border border-[rgba(226,7,19,.35)] text-danger p-3 rounded-xl mb-6 text-center text-sm">
+            {error}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">البريد الإلكتروني</label>
+            <label htmlFor="email" className="block text-sm font-medium text-body mb-2">
+              البريد الإلكتروني
+            </label>
             <input
+              id="email"
+              name="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl focus:ring-2 focus:ring-[#E82B2B] focus:border-transparent text-white transition-all"
+              className={inputClass}
               required
               dir="ltr"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">كلمة المرور</label>
+            <label htmlFor="password" className="block text-sm font-medium text-body mb-2">
+              كلمة المرور
+            </label>
             <input
+              id="password"
+              name="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl focus:ring-2 focus:ring-[#E82B2B] focus:border-transparent text-white transition-all"
+              className={inputClass}
               required
               dir="ltr"
             />
           </div>
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-[#E82B2B] to-[#C01919] text-white py-3 px-4 rounded-xl font-medium hover:opacity-90 transition-opacity font-['Changa']"
+            className="w-full bg-gradient-to-r from-academy-red to-academy-red-deep text-white py-3 px-4 rounded-xl font-medium hover:opacity-90 transition-opacity font-display"
           >
             تسجيل الدخول
           </button>

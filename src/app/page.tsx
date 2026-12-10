@@ -2,9 +2,43 @@ import { getClubColorClass } from "@/lib/clubColors";
 import prisma from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowIcon, StarIcon } from "@/components/icons";
+import { ArrowIcon, StarIcon, StarOutlineIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
+
+const EMPHASIS_WORD = "تتحقق";
+
+type EmphasisPart = { value: string; emphasis: boolean };
+
+function splitEmphasis(text: string): EmphasisPart[] {
+  const parts = text.includes("**")
+    ? text.split(/(\*\*[^*]+\*\*)/g)
+    : text.split(new RegExp(`(${EMPHASIS_WORD})`));
+
+  return parts
+    .filter((part) => part.length > 0)
+    .map((part) =>
+      part.startsWith("**") && part.endsWith("**")
+        ? { value: part.slice(2, -2), emphasis: true }
+        : { value: part, emphasis: part === EMPHASIS_WORD },
+    );
+}
+
+function Headline({ text }: { text: string }) {
+  return (
+    <>
+      {splitEmphasis(text).map((part, index) =>
+        part.emphasis ? (
+          <em key={index} className="text-academy-red-light not-italic">
+            {part.value}
+          </em>
+        ) : (
+          <span key={index}>{part.value}</span>
+        ),
+      )}
+    </>
+  );
+}
 
 export default async function Home() {
   const hero = await prisma.hero.findFirst();
@@ -40,10 +74,13 @@ export default async function Home() {
         />
         <div className="relative z-10 w-[min(100%,1060px)] mx-auto px-[20px] flex flex-col items-center justify-center text-center flex-grow mt-[20px]">
           <Image className="w-[120px] sm:w-[180px] opacity-100 drop-shadow-xl mx-auto mb-[12px] sm:mb-[20px]" src="/assets/logo.png" alt="شعار أكاديمية همة الفرسان" width={180} height={288} priority />
-          <div className="text-white font-display whitespace-nowrap text-[clamp(1.3rem,6vw,2.2rem)] sm:text-[clamp(2.2rem,8vw,3.5rem)] font-[900] leading-[1.2] mb-[8px] sm:mb-[12px] drop-shadow-md">أكاديمية همة الفرسان الرياضية</div>
-          <h1 className="font-display font-[900] text-[clamp(2rem,6vw,2.5rem)] leading-[1.1] mb-[8px] sm:mb-[12px] text-white" dangerouslySetInnerHTML={{ __html: heroHeadline.replace('تتحقق', '<em class="text-academy-red not-italic">تتحقق</em>') }}>
+          <h1 className="text-white font-display text-balance text-[clamp(1.5rem,6.5vw,2.2rem)] sm:text-[clamp(2.2rem,8vw,3.5rem)] font-[900] leading-[1.2] mb-[8px] sm:mb-[12px] drop-shadow-md">
+            أكاديمية همة الفرسان الرياضية
           </h1>
-          <p className="text-[#DFE1E8] font-display text-[0.9rem] sm:text-[1.3rem] max-w-[600px] mx-auto mb-[24px] sm:mb-[36px] px-[10px] drop-shadow-md">
+          <p className="font-display font-[900] text-balance text-[clamp(1.45rem,6vw,2.1rem)] sm:text-[clamp(1.9rem,5vw,2.5rem)] leading-[1.2] mb-[8px] sm:mb-[12px] text-white">
+            <Headline text={heroHeadline} />
+          </p>
+          <p className="text-body font-display text-[0.9rem] sm:text-[1.3rem] max-w-[600px] mx-auto mb-[24px] sm:mb-[36px] px-[10px] drop-shadow-md">
             {heroSubheading}
           </p>
           <a className="inline-flex items-center justify-center font-display font-bold text-[1.1rem] sm:text-[1.2rem] rounded-full px-[36px] sm:px-[48px] min-h-[56px] sm:min-h-[64px] bg-academy-red text-white shadow-[0_8px_32px_rgba(226,7,19,0.4)] transition-transform duration-200 active:scale-95" href="#branches">اختر فرعك وابدأ</a>
@@ -71,7 +108,7 @@ export default async function Home() {
         <div className="w-[min(100%,1060px)] mx-auto px-[20px] py-[16px] sm:py-[22px] grid grid-cols-3 gap-[10px] divide-x divide-x-reverse divide-line text-center">
           {stats.map((s, i) => (
             <div key={i}>
-              <div className="font-display font-[800] text-[1.6rem] text-academy-red mb-[2px] tracking-tight flex items-center justify-center gap-[4px]">
+              <div className="font-display font-[800] text-[1.6rem] text-academy-red-light mb-[2px] tracking-tight tabular-nums flex items-center justify-center gap-[4px]">
                 {s.value}
                 {s.star ? <StarIcon className="w-[1rem] h-[1rem] text-academy-gold" /> : ""}
               </div>
@@ -86,8 +123,7 @@ export default async function Home() {
       {/* ======================= اللاعبون المنتقلون ======================= */}
       <section id="players" className="pt-[36px] sm:pt-[54px] pb-[40px] sm:pb-[60px] overflow-hidden" aria-labelledby="players-title">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px] mb-[16px] sm:mb-[26px]">
-          <span className="block font-semibold text-academy-red text-[.88rem] mb-[6px]">فخر الأكاديمية</span>
-          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px]" id="players-title">لاعبونا المنتقلون للأندية</h2>
+          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px] text-balance" id="players-title">لاعبونا المنتقلون للأندية</h2>
           <p className="text-muted text-[.98rem] leading-[1.6] max-w-[600px]">20 لاعباً تدرّبوا عندنا واليوم يمثلون أندية الأهلي والوحدة في الفئات السنية.</p>
         </div>
         <div className="flex gap-[12px] px-[20px] pb-[12px] w-max animate-infinite-scroll hover:animation-paused active:animation-paused">
@@ -110,16 +146,20 @@ export default async function Home() {
           ))}
         </div>
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <span className="flex items-center gap-[8px] text-muted text-[.78rem] mt-[6px] after:content-['⟵'] after:text-academy-red after:animate-nudge">الشريط يتحرك تلقائياً — المسه للتوقف وتصفّحه بنفسك</span>
+          <span className="flex items-center gap-[8px] text-muted text-[.78rem] mt-[6px]">
+            <span className="inline-flex animate-nudge">
+              <ArrowIcon className="w-[15px] h-[15px] text-academy-red-light rotate-180" />
+            </span>
+            الشريط يتحرك تلقائياً — المسه للتوقف وتصفّحه بنفسك
+          </span>
         </div>
       </section>
 
       {/* ======================= الفروع ======================= */}
       <section id="branches" className="bg-surface pt-[36px] sm:pt-[54px] pb-[40px] sm:pb-[60px]" aria-labelledby="branches-title">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <span className="block font-semibold text-academy-red text-[.88rem] mb-[6px]">{branchCount} فروع في مكة المكرمة</span>
-          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px]" id="branches-title">اختر الفرع الأقرب لك</h2>
-          <p className="text-muted text-[.98rem] leading-[1.6] max-w-[600px]">كل التفاصيل داخل صفحة الفرع: الأسعار، المواعيد، الموقع على الخريطة — ثم تواصل بضغطة واحدة.</p>
+          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px] text-balance" id="branches-title">اختر الفرع الأقرب لك</h2>
+          <p className="text-muted text-[.98rem] leading-[1.6] max-w-[600px]">{branchCount} فروع في مكة المكرمة — كل التفاصيل داخل صفحة الفرع: الأسعار، المواعيد، الموقع على الخريطة — ثم تواصل بضغطة واحدة.</p>
 
           <div className="grid gap-[12px] sm:gap-[16px] mt-[16px] sm:mt-[26px] sm:grid-cols-2" id="branch-grid">
             {branches.map((b) => {
@@ -138,15 +178,15 @@ export default async function Home() {
                   {b.rating && (
                     <div className="inline-flex items-center gap-[6px] mt-[8px] sm:mt-[12px] text-[.78rem] sm:text-[.82rem] text-academy-gold font-semibold">
                       <StarIcon className="w-[14px] h-[14px]" />
-                      {b.rating}
+                      <span className="tabular-nums">{b.rating}</span>
                       {b.ratingCount && <span className="text-muted font-normal">({b.ratingCount} تقييم على Google)</span>}
                     </div>
                   )}
                   <div className="flex items-center justify-between gap-[10px] mt-[12px] sm:mt-[18px]">
-                    <span className="font-display font-semibold text-academy-red text-[.9rem] sm:text-[.98rem]">
+                    <span className="font-display font-semibold text-academy-red-light text-[.9rem] sm:text-[.98rem] tabular-nums">
                       {startingPrice !== null ? `تبدأ من ${startingPrice} ريال` : "الأسعار والمواعيد والموقع"}
                     </span>
-                    <ArrowIcon className="w-[18px] h-[18px] shrink-0 text-academy-red rotate-180" />
+                    <ArrowIcon className="w-[18px] h-[18px] shrink-0 text-academy-red-light rotate-180" />
                   </div>
                 </Link>
               );
@@ -158,11 +198,10 @@ export default async function Home() {
       {/* ======================= التقييمات ======================= */}
       <section id="reviews" className="pt-[36px] sm:pt-[54px] pb-[40px] sm:pb-[60px]" aria-labelledby="reviews-title">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px] flex flex-col gap-[4px]">
-          <span className="block font-semibold text-academy-red text-[.88rem]">آراء أولياء الأمور</span>
-          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2]" id="reviews-title">ماذا قالوا عنا؟</h2>
+          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] text-balance" id="reviews-title">ماذا قالوا عنا؟</h2>
           {totalReviews > 0 && (
             <div className="inline-flex items-center gap-[10px] mt-[14px] bg-surface border border-line rounded-[12px] px-[16px] py-[10px] w-fit">
-              <b className="font-display text-[1.3rem] text-academy-gold flex items-center gap-[5px]">
+              <b className="font-display text-[1.3rem] text-academy-gold flex items-center gap-[5px] tabular-nums">
                 4.8 <StarIcon className="w-[1.05rem] h-[1.05rem]" />
               </b>
               <span className="text-muted text-[.8rem]">
@@ -176,8 +215,15 @@ export default async function Home() {
         <div className="flex gap-[12px] sm:gap-[14px] overflow-x-auto px-[20px] pt-[16px] sm:pt-[24px] pb-[10px] snap-x snap-mandatory scrollbar-none">
           {reviews.map((r) => (
             <article key={r.id} className="flex-none basis-[min(82vw,330px)] bg-surface border border-line rounded-[16px] p-[16px] sm:p-[20px] flex flex-col gap-[8px] sm:gap-[10px]">
-              <div className="text-[#FFD666] tracking-[3px] text-[.85rem]" aria-label="خمس نجوم">★★★★★</div>
-              <p className="text-[.9rem] text-[#E7E8EC]">{r.text}</p>
+              <div className="flex items-center gap-[3px] text-academy-gold" role="img" aria-label={`${r.rating} من 5 نجوم`}>
+                {Array.from({ length: r.rating }, (_, i) => (
+                  <StarIcon key={i} className="w-[15px] h-[15px]" />
+                ))}
+                {Array.from({ length: 5 - r.rating }, (_, i) => (
+                  <StarOutlineIcon key={`o-${i}`} className="w-[15px] h-[15px]" />
+                ))}
+              </div>
+              <p className="text-[.9rem] text-body">{r.text}</p>
               <div className="mt-auto text-muted text-[.78rem] font-semibold">{r.author} — عبر Google Maps</div>
             </article>
           ))}
@@ -188,8 +234,8 @@ export default async function Home() {
       <section className="py-[48px] sm:py-[80px] relative border-t border-line overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(226,7,19,0.25)_0%,var(--color-bg)_70%)] -z-10" />
         <div className="w-[min(100%,1060px)] mx-auto px-[20px] text-center relative z-10">
-          <h2 className="text-[clamp(1.8rem,6vw,3rem)] font-display font-[900] mb-[12px] sm:mb-[20px]">جاهز لتكون البطل القادم؟</h2>
-          <p className="text-[#DFE1E8] font-display text-[1rem] sm:text-[1.2rem] max-w-[600px] mx-auto mb-[24px] sm:mb-[40px]">انضم إلى مئات اللاعبين الذين بدأوا رحلتهم الاحترافية معنا. سجل الآن واحجز مكانك.</p>
+          <h2 className="text-[clamp(1.8rem,6vw,3rem)] font-display font-[900] mb-[12px] sm:mb-[20px] text-balance">جاهز لتكون البطل القادم؟</h2>
+          <p className="text-body font-display text-[1rem] sm:text-[1.2rem] max-w-[600px] mx-auto mb-[24px] sm:mb-[40px]">انضم إلى مئات اللاعبين الذين بدأوا رحلتهم الاحترافية معنا. سجل الآن واحجز مكانك.</p>
           <a className="inline-flex items-center justify-center font-display font-bold text-[1.1rem] sm:text-[1.2rem] rounded-full px-[36px] sm:px-[48px] min-h-[56px] sm:min-h-[64px] bg-academy-red text-white shadow-[0_8px_32px_rgba(226,7,19,0.4)] transition-transform duration-200 active:scale-95" href="#branches">انضم للأكاديمية الآن</a>
         </div>
       </section>

@@ -22,15 +22,30 @@ export default function EditPackageForm({ pkg, onCancel }: { pkg: { id: string, 
       setIsSubmitting(false);
       onCancel();
     }} className="bg-surface-2 p-4 rounded-[12px] border border-academy-red mt-4 flex flex-col gap-3">
-      <h4 className="font-bold text-sm text-academy-red mb-2">تعديل الباقة</h4>
+      <h4 className="font-bold text-sm text-academy-red-light mb-2">تعديل الباقة</h4>
       <div className="grid grid-cols-1 gap-3">
-        <input name="name" defaultValue={pkg.name} placeholder="اسم الباقة" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:ring-1 focus:ring-academy-red w-full" />
+        <label className="block">
+          <span className="sr-only">اسم الباقة</span>
+          <input name="name" defaultValue={pkg.name} placeholder="اسم الباقة" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:border-academy-red/70 w-full" />
+        </label>
         <div className="flex gap-2">
-            <input name="price" type="number" defaultValue={pkg.price} placeholder="السعر" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:ring-1 focus:ring-academy-red flex-1" />
-            <input name="unit" defaultValue={pkg.unit} placeholder="الوحدة" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:ring-1 focus:ring-academy-red flex-1" />
+            <label className="block flex-1">
+              <span className="sr-only">السعر</span>
+              <input name="price" type="number" defaultValue={pkg.price} placeholder="السعر" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:border-academy-red/70 w-full" />
+            </label>
+            <label className="block flex-1">
+              <span className="sr-only">الوحدة</span>
+              <input name="unit" defaultValue={pkg.unit} placeholder="الوحدة" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:border-academy-red/70 w-full" />
+            </label>
         </div>
-        <input name="sessions" defaultValue={pkg.sessions} placeholder="عدد الحصص" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:ring-1 focus:ring-academy-red w-full" />
-        <input name="note" defaultValue={pkg.note || ""} placeholder="ملاحظة إضافية" className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:ring-1 focus:ring-academy-red w-full" />
+        <label className="block">
+          <span className="sr-only">عدد الحصص</span>
+          <input name="sessions" defaultValue={pkg.sessions} placeholder="عدد الحصص" required className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:border-academy-red/70 w-full" />
+        </label>
+        <label className="block">
+          <span className="sr-only">ملاحظة إضافية</span>
+          <input name="note" defaultValue={pkg.note || ""} placeholder="ملاحظة إضافية" className="bg-surface border border-line rounded-[12px] p-2 text-sm focus:border-academy-red/70 w-full" />
+        </label>
       </div>
       <div className="flex items-center gap-2 mt-1">
         <input type="checkbox" name="featured" id={`featured-${pkg.id}`} defaultChecked={pkg.featured} className="w-4 h-4 text-academy-red bg-surface-2 border-line rounded focus:ring-academy-red" />

@@ -29,13 +29,13 @@ function Section({ section, defaultOpen = false }: { section: Section; defaultOp
   return (
     <details className="bg-surface border border-line rounded-[16px] overflow-hidden group open:border-[rgba(226,7,19,0.45)]" open={defaultOpen}>
       <summary className="list-none flex items-center gap-[14px] p-[18px_20px] cursor-pointer select-none font-display font-semibold text-[1.08rem] [&::-webkit-details-marker]:hidden">
-        <span className="w-[38px] h-[38px] shrink-0 grid place-items-center bg-[rgba(226,7,19,0.12)] text-academy-red rounded-[11px]">
+        <span className="w-[38px] h-[38px] shrink-0 grid place-items-center bg-[rgba(226,7,19,0.12)] text-academy-red-light rounded-[11px]">
           <Icon name={section.icon} className="w-[21px] h-[21px]" />
         </span>
         {section.title}
         <ChevronDownIcon className="ms-auto w-[18px] h-[18px] text-muted transition-transform duration-[250ms] ease group-open:rotate-180" />
       </summary>
-      <div className="p-[2px_20px_20px] text-[#DDDEE3] text-[.93rem]">
+      <div className="p-[2px_20px_20px] text-body text-[.93rem]">
         <ul className="flex flex-col gap-[10px]">
           {section.items.map((item) => (
             <li
@@ -102,7 +102,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
       {/* ======================= رأس الفرع ======================= */}
       <header className="relative pt-[26px] pb-[34px] overflow-hidden border-b border-line bg-[radial-gradient(120%_90%_at_85%_-10%,rgba(165,10,18,0.45),transparent_60%),var(--color-surface)]">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <Link className="inline-flex items-center gap-[8px] text-muted text-[.85rem] hover:text-academy-red transition-colors duration-200 mb-[18px]" href="/">
+          <Link className="inline-flex items-center gap-[8px] text-muted text-[.85rem] hover:text-academy-red-light transition-colors duration-200 mb-[18px]" href="/">
             <ArrowIcon className="w-[16px] h-[16px]" />
             الرئيسية
           </Link>
@@ -118,7 +118,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
               {branch.rating && (
                 <div className="text-academy-gold text-[.82rem] font-semibold mt-[6px] flex items-center gap-[5px]" id="branch-rating">
                   <StarIcon className="w-[14px] h-[14px]" />
-                  {branch.rating}
+                  <span className="tabular-nums">{branch.rating}</span>
                   {branch.ratingCount && <span className="text-muted font-normal">({branch.ratingCount} تقييم على Google Maps)</span>}
                 </div>
               )}
@@ -129,17 +129,17 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
             {branch.phone && (
               <a
                 href={`tel:${branch.phoneIntl}`}
-                className="inline-flex items-center gap-[8px] bg-surface-2 border border-line rounded-full px-[14px] py-[8px] text-[.84rem] font-semibold hover:border-academy-red hover:text-academy-red transition-colors duration-200"
+                className="inline-flex items-center gap-[8px] bg-surface-2 border border-line rounded-full px-[14px] py-[8px] text-[.84rem] font-semibold hover:border-academy-red hover:text-academy-red-light transition-colors duration-200"
                 dir="ltr"
               >
-                <PhoneIcon className="w-[16px] h-[16px] text-academy-red" />
-                {formatPhoneDisplay(branch.phone)}
+                <PhoneIcon className="w-[16px] h-[16px] text-academy-red-light" />
+                <span className="tabular-nums">{formatPhoneDisplay(branch.phone)}</span>
               </a>
             )}
             {startingPrice !== null && (
               <span className="inline-flex items-center gap-[8px] bg-surface-2 border border-line rounded-full px-[14px] py-[8px] text-[.84rem] font-semibold">
-                <TagIcon className="w-[16px] h-[16px] text-academy-red" />
-                تبدأ من {startingPrice} ريال
+                <TagIcon className="w-[16px] h-[16px] text-academy-red-light" />
+                تبدأ من <span className="tabular-nums">{startingPrice}</span> ريال
               </span>
             )}
           </div>
@@ -149,20 +149,19 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
       {/* ======================= تفاصيل الفرع (Accordion) ======================= */}
       <section className="pt-[28px] pb-[20px]">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <span className="block font-semibold text-academy-red text-[.88rem] mb-[6px]">كل ما تحتاج معرفته</span>
-          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px]">تفاصيل الفرع</h2>
+          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px] text-balance">تفاصيل الفرع</h2>
 
           <div className="mt-[26px] flex flex-col gap-[12px]">
             {/* الباقات */}
             <details className="bg-surface border border-line rounded-[16px] overflow-hidden group open:border-[rgba(226,7,19,0.45)]" open>
               <summary className="list-none flex items-center gap-[14px] p-[18px_20px] cursor-pointer select-none font-display font-semibold text-[1.08rem] [&::-webkit-details-marker]:hidden">
-                <span className="w-[38px] h-[38px] shrink-0 grid place-items-center bg-[rgba(226,7,19,0.12)] text-academy-red rounded-[11px]">
+                <span className="w-[38px] h-[38px] shrink-0 grid place-items-center bg-[rgba(226,7,19,0.12)] text-academy-red-light rounded-[11px]">
                   <TagIcon className="w-[21px] h-[21px]" />
                 </span>
                 الباقات والعروض
                 <ChevronDownIcon className="ms-auto w-[18px] h-[18px] text-muted transition-transform duration-[250ms] ease group-open:rotate-180" />
               </summary>
-              <div className="p-[2px_20px_20px] text-[#DDDEE3] text-[.93rem]">
+              <div className="p-[2px_20px_20px] text-body text-[.93rem]">
                 {packages.length > 0 ? (
                   <div className="grid gap-[12px] sm:grid-cols-2" id="pricing-grid">
                     {packages.map((p) => (
@@ -173,7 +172,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
                           </span>
                         )}
                         <div className="font-display font-semibold text-[1rem]">{p.name}</div>
-                        <div className="font-display font-[800] text-[2.1rem] text-academy-red leading-[1.25]">
+                        <div className="font-display font-[800] text-[2.1rem] text-academy-red-light leading-[1.25] tabular-nums">
                           {p.price}
                           <small className="text-[.78rem] text-muted font-normal ms-[6px]">{p.unit}</small>
                         </div>
@@ -198,18 +197,18 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
             {/* الأسئلة الشائعة */}
             <details className="bg-surface border border-line rounded-[16px] overflow-hidden group open:border-[rgba(226,7,19,0.45)]">
               <summary className="list-none flex items-center gap-[14px] p-[18px_20px] cursor-pointer select-none font-display font-semibold text-[1.08rem] [&::-webkit-details-marker]:hidden">
-                <span className="w-[38px] h-[38px] shrink-0 grid place-items-center bg-[rgba(226,7,19,0.12)] text-academy-red rounded-[11px]">
+                <span className="w-[38px] h-[38px] shrink-0 grid place-items-center bg-[rgba(226,7,19,0.12)] text-academy-red-light rounded-[11px]">
                   <QuestionIcon className="w-[21px] h-[21px]" />
                 </span>
                 الأسئلة الشائعة
                 <ChevronDownIcon className="ms-auto w-[18px] h-[18px] text-muted transition-transform duration-[250ms] ease group-open:rotate-180" />
               </summary>
-              <div className="p-[2px_20px_20px] text-[#DDDEE3] text-[.93rem]">
+              <div className="p-[2px_20px_20px] text-body text-[.93rem]">
                 <ul className="flex flex-col gap-[10px]" id="faq-body">
                   {faqs.map((f) => (
                     <li key={f.id} className="flex flex-col gap-[2px] before:hidden">
                       <strong className="flex gap-[10px]">
-                        <span className="text-academy-red">س:</span>
+                        <span className="text-academy-red-light">س:</span>
                         {f.question}
                       </strong>
                       <span className="text-muted">{f.answer}</span>
@@ -225,8 +224,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
       {/* ======================= الموقع ======================= */}
       <section className="pt-[8px] pb-[40px]">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <span className="block font-semibold text-academy-red text-[.88rem] mb-[6px]">موقع الفرع</span>
-          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px]">كيف تصل إلينا؟</h2>
+          <h2 className="font-display font-[800] text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.2] mb-[12px] text-balance">كيف تصل إلينا؟</h2>
 
           <div className="mt-[26px] bg-surface border border-line rounded-[16px] overflow-hidden">
             {hasLocation ? (
@@ -241,7 +239,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
               />
             ) : (
               <div className="flex flex-col items-center justify-center gap-[10px] text-center px-[24px] py-[52px] bg-surface-2">
-                <PinIcon className="w-[30px] h-[30px] text-academy-red" />
+                <PinIcon className="w-[30px] h-[30px] text-academy-red-light" />
                 <p className="font-display font-semibold text-[1rem]">سيتم إضافة موقع الفرع على الخريطة قريباً</p>
                 <p className="text-muted text-[.85rem]">تواصل معنا الآن وسنرسل لك الموقع مباشرة.</p>
               </div>
@@ -266,7 +264,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
                 </a>
                 <a
                   className={`flex items-center justify-center gap-[8px] border-[1.5px] border-line rounded-[12px] p-[12px] font-display font-semibold text-[.9rem] transition-colors duration-200 ${
-                    hasLocation ? "hover:border-academy-red hover:text-academy-red" : "text-muted opacity-60 pointer-events-none"
+                    hasLocation ? "hover:border-academy-red hover:text-academy-red-light" : "text-muted opacity-60 pointer-events-none"
                   }`}
                   id="btn-open-maps"
                   href={branch.mapsUrl || "#"}
@@ -285,7 +283,7 @@ export default async function BranchPage({ params }: { params: Promise<{ slug: s
       {/* ======================= CTA ختامي ======================= */}
       <section className="text-center bg-[linear-gradient(to_top,var(--color-bg)_0%,rgba(11,11,13,.78)_52%,rgba(11,11,13,.28)_100%),linear-gradient(115deg,rgba(165,10,18,.38),transparent_55%)] pt-[30px] pb-[60px]">
         <div className="w-[min(100%,1060px)] mx-auto px-[20px]">
-          <h2 className="font-display font-[800] text-[clamp(1.4rem,6vw,2rem)] leading-[1.2] mb-[12px]">احجز مكان ابنك قبل اكتمال الفئات</h2>
+          <h2 className="font-display font-[800] text-[clamp(1.4rem,6vw,2rem)] leading-[1.2] mb-[12px] text-balance">احجز مكان ابنك قبل اكتمال الفئات</h2>
           <p className="text-muted text-[.98rem] leading-[1.6] max-w-[600px] mx-auto">
             تواصل معنا الآن من الأزرار بالأسفل وسنحدد لك الفئة والموعد المناسب في {branch.name}.
           </p>

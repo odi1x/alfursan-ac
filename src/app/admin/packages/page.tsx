@@ -19,7 +19,7 @@ export default async function PackagesAdmin() {
       <div className="grid gap-6">
         {branches.map(b => (
           <div key={b.id}>
-            <h3 className="text-lg font-bold font-display mb-4 text-academy-red">{b.name}</h3>
+            <h3 className="text-lg font-bold font-display mb-4 text-academy-red-light">{b.name}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {b.packages.map(p => (
                 <PackageCard key={p.id} p={p} />

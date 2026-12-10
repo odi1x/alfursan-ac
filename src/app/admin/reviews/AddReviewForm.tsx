@@ -18,14 +18,23 @@ export default function AddReviewForm() {
       <h3 className="font-bold font-display text-lg">إضافة تقييم جديد</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input name="author" placeholder="اسم الكاتب" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red" />
-        <select name="rating" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red">
-          <option value="5">5 نجوم ★★★★★</option>
-          <option value="4">4 نجوم ★★★★☆</option>
-        </select>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">اسم الكاتب</span>
+          <input name="author" placeholder="مثال: محمد العتيبي" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70" />
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">التقييم</span>
+          <select name="rating" required className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70">
+            <option value="5">5 نجوم — ممتاز</option>
+            <option value="4">4 نجوم — جيد جداً</option>
+          </select>
+        </label>
       </div>
 
-      <textarea name="text" placeholder="نص التقييم" required rows={3} className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red resize-none"></textarea>
+      <label className="block">
+        <span className="block text-xs text-muted mb-1">نص التقييم</span>
+        <textarea name="text" placeholder="اكتب رأيك في الفرع والتدريب" required rows={3} className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70 resize-none"></textarea>
+      </label>
 
       <button type="submit" className="bg-academy-red text-white py-2 px-6 rounded-[12px] w-fit font-display font-semibold hover:opacity-90 transition-opacity">إضافة التقييم</button>
     </form>

@@ -7,7 +7,7 @@ import { CONTENT_KEY_OPTIONS, ICON_KEYS } from "@/lib/branchContent";
 type Content = { id: string; key: string; title: string; icon: string; items: string };
 
 const inputClass =
-  "w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red";
+  "w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70";
 
 export default function BranchContentEditor({ branchId, contents }: { branchId: string; contents: Content[] }) {
   const [pending, setPending] = useState("");
@@ -57,30 +57,39 @@ export default function BranchContentEditor({ branchId, contents }: { branchId: 
               type="button"
               disabled={pending === c.id}
               onClick={() => run(c.id, () => deleteBranchContent(c.id))}
-              className="text-[#FF8A8F] text-xs hover:underline disabled:opacity-60"
+              className="text-danger text-xs hover:underline disabled:opacity-60"
             >
               حذف
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_150px] gap-3">
-            <input name="title" defaultValue={c.title} placeholder="عنوان القسم" required className={inputClass} />
-            <select name="icon" defaultValue={c.icon} className={inputClass}>
-              {ICON_KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
+            <label className="block">
+              <span className="sr-only">عنوان القسم</span>
+              <input name="title" defaultValue={c.title} placeholder="عنوان القسم" required className={inputClass} />
+            </label>
+            <label className="block">
+              <span className="sr-only">أيقونة القسم</span>
+              <select name="icon" defaultValue={c.icon} className={inputClass}>
+                {ICON_KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
-          <textarea
-            name="items"
-            defaultValue={c.items}
-            rows={4}
-            placeholder="سطر واحد لكل معلومة"
-            className={`${inputClass} leading-[1.8] min-h-[100px]`}
-          />
+          <label className="block">
+            <span className="sr-only">محتوى القسم</span>
+            <textarea
+              name="items"
+              defaultValue={c.items}
+              rows={4}
+              placeholder="سطر واحد لكل معلومة"
+              className={`${inputClass} leading-[1.8] min-h-[100px]`}
+            />
+          </label>
 
           <button
             type="submit"
@@ -112,41 +121,57 @@ export default function BranchContentEditor({ branchId, contents }: { branchId: 
           <span className="text-xs text-muted">إضافة قسم مخصص لهذا الفرع</span>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select name="key" className={inputClass}>
-              {availableKeys.map((o) => (
-                <option key={o.key} value={o.key}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <input name="title" placeholder="عنوان القسم" className={inputClass} />
-            <select name="icon" className={inputClass}>
-              {ICON_KEYS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
+            <label className="block">
+              <span className="sr-only">نوع القسم</span>
+              <select name="key" className={inputClass}>
+                {availableKeys.map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="sr-only">عنوان القسم</span>
+              <input name="title" placeholder="عنوان القسم" className={inputClass} />
+            </label>
+            <label className="block">
+              <span className="sr-only">أيقونة القسم</span>
+              <select name="icon" className={inputClass}>
+                {ICON_KEYS.map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
-          <textarea
-            name="items"
-            rows={3}
-            placeholder="سطر واحد لكل معلومة"
-            className={`${inputClass} leading-[1.8] min-h-[80px]`}
-          />
+          <label className="block">
+            <span className="sr-only">محتوى القسم</span>
+            <textarea
+              name="items"
+              rows={3}
+              placeholder="سطر واحد لكل معلومة"
+              className={`${inputClass} leading-[1.8] min-h-[80px]`}
+            />
+          </label>
 
           <button
             type="submit"
             disabled={pending.startsWith("new-")}
-            className="bg-surface-2 border border-line text-white py-2 px-5 rounded-[10px] w-fit text-sm font-semibold hover:border-academy-red hover:text-academy-red transition-colors disabled:opacity-60"
+            className="bg-surface-2 border border-line text-white py-2 px-5 rounded-[10px] w-fit text-sm font-semibold hover:border-academy-red hover:text-academy-red-light transition-colors disabled:opacity-60"
           >
             إضافة القسم
           </button>
         </form>
       )}
 
-      {error && <p className="text-sm text-[#FF8A8F]">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

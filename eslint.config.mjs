@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archived snapshots kept for reference only:
+    ".old_stuff/**",
   ]),
 ]);
 

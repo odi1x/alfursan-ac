@@ -30,7 +30,7 @@ export default async function PlayersAdmin() {
               "use server";
               await deletePlayer(p.id);
             }} className="mt-4 w-full border-t border-line pt-3">
-              <button className="text-red-500 text-xs hover:underline w-full">حذف</button>
+              <button className="text-danger text-xs hover:underline w-full">حذف</button>
             </form>
           </div>
         ))}

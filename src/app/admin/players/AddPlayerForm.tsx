@@ -43,17 +43,26 @@ export default function AddPlayerForm() {
       <h3 className="font-bold font-display text-lg">إضافة لاعب جديد</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input name="name" placeholder="اسم اللاعب" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red" />
-        <select name="club" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red">
-          {SPL_TEAMS.map((team) => (
-             <option key={team} value={team}>{team}</option>
-          ))}
-        </select>
-        <input name="year" placeholder="سنة الميلاد (مثال: 2010)" required className="bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red" />
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">اسم اللاعب</span>
+          <input name="name" placeholder="مثال: محمد العتيبي" required className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70" />
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">النادي</span>
+          <select name="club" required className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70">
+            {SPL_TEAMS.map((team) => (
+               <option key={team} value={team}>{team}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">سنة الميلاد</span>
+          <input name="year" placeholder="مثال: 2010" required className="w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70" />
+        </label>
       </div>
 
       <div className="mt-2">
-        <label className="block text-sm mb-2 text-muted">صورة اللاعب</label>
+        <span className="block text-sm mb-2 text-muted">صورة اللاعب</span>
         <ImageKitUploader
           folder="/players"
           onUploadSuccess={(url) => setImageUrl(url)}

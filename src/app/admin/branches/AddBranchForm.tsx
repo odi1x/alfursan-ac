@@ -25,7 +25,7 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
   })();
 
   const inputClass =
-    "w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:ring-1 focus:ring-academy-red";
+    "w-full bg-surface-2 border border-line rounded-[12px] p-3 text-sm focus:border-academy-red/70";
 
   return (
     <form
@@ -73,8 +73,8 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs text-muted mb-1">اسم الفرع</label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">اسم الفرع</span>
           <input
             name="name"
             value={name}
@@ -83,17 +83,17 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
             required
             className={inputClass}
           />
-        </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">الرابط المختصر (إنجليزي)</label>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">الرابط المختصر (إنجليزي)</span>
           <input name="slug" placeholder="alfalah" required dir="ltr" pattern="[a-z0-9-]+" className={inputClass} />
-        </div>
-        <div className="sm:col-span-2">
-          <label className="block text-xs text-muted mb-1">العنوان (المعلم السريع)</label>
+        </label>
+        <label className="block sm:col-span-2">
+          <span className="block text-xs text-muted mb-1">العنوان (المعلم السريع)</span>
           <input name="landmark" placeholder="حي الفلاح — مقابل ..." className={inputClass} />
-        </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">رقم الاتصال</label>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">رقم الاتصال</span>
           <input
             name="phone"
             value={phone}
@@ -104,9 +104,9 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
             className={inputClass}
           />
           {derivedIntl && <span className="block text-[11px] text-muted mt-1" dir="ltr">سيُحفظ كـ {derivedIntl}</span>}
-        </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">رقم الواتساب (اختياري — يُستنتج من الاتصال)</label>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">رقم الواتساب (اختياري — يُستنتج من الاتصال)</span>
           <input
             name="whatsapp"
             value={whatsapp}
@@ -115,9 +115,9 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
             dir="ltr"
             className={inputClass}
           />
-        </div>
-        <div className="sm:col-span-2">
-          <label className="block text-xs text-muted mb-1">رسالة الواتساب (اختياري)</label>
+        </label>
+        <label className="block sm:col-span-2">
+          <span className="block text-xs text-muted mb-1">رسالة الواتساب (اختياري)</span>
           <input
             name="waMessage"
             value={waMessage}
@@ -125,31 +125,31 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
             placeholder="السلام عليكم، أرغب بالاستفسار عن التسجيل في الفرع"
             className={inputClass}
           />
-        </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">رابط الموقع على Google Maps</label>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">رابط الموقع على Google Maps</span>
           <input name="mapsUrl" placeholder="https://share.google/..." dir="ltr" className={inputClass} />
-        </div>
+        </label>
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs text-muted mb-1">خط العرض (lat)</label>
+          <label className="block">
+            <span className="block text-xs text-muted mb-1">خط العرض (lat)</span>
             <input name="lat" placeholder="21.4414375" dir="ltr" className={inputClass} />
-          </div>
-          <div>
-            <label className="block text-xs text-muted mb-1">خط الطول (lng)</label>
+          </label>
+          <label className="block">
+            <span className="block text-xs text-muted mb-1">خط الطول (lng)</span>
             <input name="lng" placeholder="39.7840625" dir="ltr" className={inputClass} />
-          </div>
+          </label>
         </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">تقييم جوجل (مثال: 4.8)</label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">تقييم جوجل (مثال: 4.8)</span>
           <input name="rating" placeholder="4.8" dir="ltr" className={inputClass} />
-        </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">عدد التقييمات (مثال: 12+)</label>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">عدد التقييمات (مثال: 12+)</span>
           <input name="ratingCount" placeholder="12+" dir="ltr" className={inputClass} />
-        </div>
-        <div>
-          <label className="block text-xs text-muted mb-1">نسخ باقات من فرع</label>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-muted mb-1">نسخ باقات من فرع</span>
           <select name="copyPackagesFrom" className={inputClass}>
             <option value="">بدون باقات</option>
             {branches.map((b) => (
@@ -158,11 +158,11 @@ export default function AddBranchForm({ branches }: { branches: BranchOption[] }
               </option>
             ))}
           </select>
-        </div>
+        </label>
       </div>
 
       {error && (
-        <p className="text-sm text-[#FF8A8F] bg-[rgba(226,7,19,.12)] border border-[rgba(226,7,19,.35)] rounded-[12px] px-4 py-3">
+        <p role="alert" className="text-sm text-danger bg-[rgba(226,7,19,.12)] border border-[rgba(226,7,19,.35)] rounded-[12px] px-4 py-3">
           {error}
         </p>
       )}

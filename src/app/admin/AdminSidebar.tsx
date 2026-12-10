@@ -29,8 +29,8 @@ export default function AdminSidebar() {
             href={item.href}
             className={`px-4 py-3 rounded-[12px] font-display font-medium transition-colors ${
               isActive
-                ? "bg-[rgba(226,7,19,0.15)] text-academy-red border border-[rgba(226,7,19,0.3)]"
-                : "text-gray-300 hover:bg-white/5 border border-transparent"
+                ? "bg-[rgba(226,7,19,0.15)] text-academy-red-light border border-[rgba(226,7,19,0.3)]"
+                : "text-body hover:bg-white/5 border border-transparent"
             }`}
           >
             {item.name}
