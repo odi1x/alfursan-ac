@@ -30,6 +30,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import ContactBarWrapper from "@/components/ContactBarWrapper";
 
 export default async function RootLayout({
@@ -52,6 +54,8 @@ export default async function RootLayout({
       <body>
         {children}
         <ContactBarWrapper branches={branches} />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
