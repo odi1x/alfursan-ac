@@ -1,28 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# أكاديمية همة الفرسان الرياضية — Academy website
 
-## Getting Started
+Next.js (App Router, RTL Arabic) site for the academy: public home page, per-branch pages, and an
+admin panel (branches, packages, coaches, players, reviews, hero, announcements) backed by
+PostgreSQL on [Neon](https://neon.tech) via Prisma ORM 7.
 
-First, run the development server:
+Deployed to **Cloudflare Workers** through [OpenNext](https://opennext.js.org/cloudflare) — see
+[Deploying](#deploying-cloudflare-workers) below.
+
+## Getting started
+
+```bash
+npm install
+```
+
+Create a `.env` file (gitignored) with:
+
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST-pooler.REGION.aws.neon.tech/DATABASE?sslmode=require"
+```
+
+Then run the development server:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). For admin pages also set
+`NEXTAUTH_SECRET` and `NEXTAUTH_URL=http://localhost:3000` in `.env` (or pass them as env vars).
 
-### Local database (SQLite)
-
-The production schema is PostgreSQL (`prisma/schema.prisma`). For local development there is a
-SQLite mirror (`prisma/schema.local.prisma`) and a matching seed file:
+Optional — admin image uploads use [ImageKit](https://imagekit.io); set these to enable them:
 
 ```bash
-npm run db:local:reset   # push schema to prisma/local.db, regenerate client, reseed
-npm run dev:local        # regenerate the SQLite client, then start the dev server
+NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY="..."
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT="https://ik.imagekit.io/YOUR_ENDPOINT"
+IMAGEKIT_PRIVATE_KEY="..."
 ```
 
-`prisma/local.db` is gitignored. The generated Prisma client points at whichever schema was
-generated last, so use `npm run dev:local` (or `npm run db:local:push`) after a `npm run build`,
-which regenerates the client from the production PostgreSQL schema.
+## Database
+
+- Schema: `prisma/schema.prisma` (PostgreSQL). CLI connection settings live in `prisma.config.ts`.
+- The Prisma client is generated into `src/generated/prisma` (gitignored) with the new
+  `prisma-client` generator, `runtime = "workerd"` and `compilerBuild = "small"` — required for
+  Cloudflare Workers (static WASM query-compiler import instead of runtime compilation).
+- `src/lib/prisma.ts` wires the Neon serverless driver adapter (`@prisma/adapter-neon`) lazily.
+
+Useful commands:
+
+```bash
+npm run db:push   # push schema changes to the database in DATABASE_URL
+npm run db:seed   # idempotent seed (only fills missing data, never deletes)
+```
 
 ### Branches
 
@@ -31,20 +58,44 @@ contact details, and optional per-branch content sections (ages, training times,
 activities). Manage them under **الإدارة → الفروع**, where you can also copy a branch's packages
 onto another branch as a starting point.
 
-Content added per branch is stored in the `BranchContent` table. Production uses PostgreSQL, so
-run `npx prisma db push` against the production database after deploying the schema change.
+Content added per branch is stored in the `BranchContent` table. After changing the schema, run
+`npm run db:push` against the production database.
+
+## Deploying (Cloudflare Workers)
+
+Pushes to `main` deploy automatically via GitHub Actions
+(`.github/workflows/deploy.yml`): the workflow runs `opennextjs-cloudflare build` (which runs
+`npm run build`, Turbopack) and then `wrangler deploy`.
+
+One-time setup:
+
+1. Create a Cloudflare API token (dash.cloudflare.com → Profile → API Tokens, template
+   "Edit Cloudflare Workers") with access to Workers Scripts, Workers Routes and Accounts.
+2. Add it to the GitHub repo as a secret named `CLOUDFLARE_API_TOKEN`
+   (Settings → Secrets and variables → Actions).
+3. Worker secrets are already configured on `alfursan-ac`:
+   `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`. Rotate them with:
+
+   ```bash
+   npx wrangler secret put DATABASE_URL   # etc.
+   ```
+
+4. Optional: add `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY` and `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` as
+   GitHub repo secrets to enable admin image uploads (they are inlined at build time).
+
+Live URL: https://alfursan-ac.abodi943211.workers.dev
+
+Notes:
+
+- **Build on Windows:** local `next dev` / `next build` work fine, but the OpenNext Cloudflare
+  bundle is only produced correctly on Linux — CI does it. Don't run `npm run cf:build` locally
+  on Windows and deploy its output.
+- `wrangler.jsonc` defines the worker (`alfursan-ac`), its assets binding and self-reference.
+- Local preview of the built worker: `npm run cf:preview` (requires a prior `npm run cf:build`).
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare)
+- [Prisma ORM 7 driver adapters](https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/database-drivers)
+- [Deploy Prisma to Cloudflare Workers](https://www.prisma.io/docs/orm/v7/prisma-client/deployment/edge/deploy-to-cloudflare)

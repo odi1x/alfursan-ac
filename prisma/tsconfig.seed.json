@@ -9,5 +9,5 @@
     "strict": true,
     "noEmit": true
   },
-  "include": ["seed.ts", "seed.local.ts"]
+  "include": ["seed.ts"]
 }

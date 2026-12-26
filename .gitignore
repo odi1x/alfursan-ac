@@ -45,3 +45,9 @@ next-env.d.ts
 # local sqlite dev database
 prisma/local.db
 prisma/local.db-journal
+
+# opennext cloudflare build output + local wrangler secrets
+/.open-next/
+/.wrangler/
+.dev.vars
+.worker-loader/
